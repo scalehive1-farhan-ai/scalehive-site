@@ -1,0 +1,448 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>ScaleHive | Grow Global. Scale Bigger.</title>
+  <style>
+    :root {
+      --bg: #0b0d12;
+      --surface: #131722;
+      --surface-2: #1a2030;
+      --text: #f3f5f9;
+      --muted: #a2acc2;
+      --accent: #6366f1;
+      --accent-2: #22d3ee;
+      --border: rgba(255,255,255,0.1);
+      --ok: #10b981;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: Inter, system-ui, -apple-system, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.6;
+    }
+    a { color: inherit; text-decoration: none; }
+    .container { max-width: 1120px; margin: 0 auto; padding: 0 20px; }
+    header {
+      position: sticky; top: 0; z-index: 50;
+      backdrop-filter: blur(12px);
+      background: rgba(11,13,18,0.82);
+      border-bottom: 1px solid var(--border);
+    }
+    .nav {
+      display: flex; align-items: center; justify-content: space-between;
+      height: 68px; gap: 12px; flex-wrap: wrap;
+    }
+    .brand { font-weight: 800; font-size: 1.15rem; letter-spacing: 0.3px; }
+    .nav-links { display: flex; gap: 18px; align-items: center; font-size: 0.92rem; color: var(--muted); }
+    .nav-links a:hover { color: var(--text); }
+    select, button, input, textarea {
+      font-family: inherit;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      background: var(--surface-2);
+      color: var(--text);
+      padding: 9px 13px;
+      font-size: 0.92rem;
+    }
+    button { cursor: pointer; font-weight: 600; transition: 0.15s ease; }
+    .btn-primary {
+      background: linear-gradient(135deg, var(--accent), var(--accent-2));
+      color: #07090f; border: none;
+    }
+    .btn-primary:hover { opacity: 0.92; }
+    .hero { padding: 72px 0 48px; }
+    .badge {
+      display: inline-block; padding: 5px 12px; border-radius: 999px;
+      background: rgba(99,102,241,0.16); color: #c7d2fe; font-size: 0.82rem; margin-bottom: 16px;
+    }
+    h1 { font-size: clamp(2.1rem, 4.5vw, 3.5rem); line-height: 1.12; margin-bottom: 16px; }
+    .hero p { color: var(--muted); max-width: 680px; font-size: 1.05rem; margin-bottom: 24px; }
+    .cta-row { display: flex; gap: 12px; flex-wrap: wrap; }
+    section { padding: 56px 0; border-top: 1px solid var(--border); }
+    h2 { font-size: 1.8rem; margin-bottom: 10px; }
+    .sub { color: var(--muted); margin-bottom: 26px; }
+    .tabs { display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 22px; }
+    .tab.active { background: var(--accent); color: #fff; border-color: transparent; }
+    .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 18px; }
+    .card {
+      background: var(--surface); border: 1px solid var(--border);
+      border-radius: 16px; padding: 22px; display: flex; flex-direction: column; gap: 12px;
+    }
+    .price { font-size: 1.55rem; font-weight: 800; color: var(--accent-2); }
+    .muted { color: var(--muted); font-size: 0.9rem; }
+    ul { padding-left: 18px; color: var(--muted); font-size: 0.92rem; }
+    .estimator {
+      background: var(--surface); border: 1px solid var(--border);
+      border-radius: 18px; padding: 24px; display: grid; gap: 18px;
+    }
+    .checks { display: flex; gap: 10px; flex-wrap: wrap; }
+    .check-pill {
+      display: inline-flex; gap: 7px; align-items: center;
+      padding: 8px 12px; border-radius: 10px; background: var(--surface-2); border: 1px solid var(--border);
+      font-size: 0.9rem; cursor: pointer;
+    }
+    .result-box {
+      background: var(--surface-2); border-radius: 14px; padding: 18px;
+      display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 14px;
+    }
+    form { display: grid; gap: 12px; max-width: 640px; }
+    footer { padding: 36px 0; border-top: 1px solid var(--border); color: var(--muted); font-size: 0.9rem; }
+
+    /* AI Widget */
+    .ai-fab {
+      position: fixed; right: 20px; bottom: 20px; z-index: 90;
+      padding: 13px 18px; border-radius: 999px;
+      background: linear-gradient(135deg, var(--accent), var(--accent-2));
+      color: #07090f; border: none; box-shadow: 0 10px 30px rgba(0,0,0,0.45);
+    }
+    .ai-panel {
+      position: fixed; right: 20px; bottom: 78px; z-index: 95;
+      width: min(370px, calc(100vw - 32px));
+      background: var(--surface); border: 1px solid var(--border);
+      border-radius: 18px; overflow: hidden; display: none; flex-direction: column;
+      box-shadow: 0 18px 45px rgba(0,0,0,0.55);
+    }
+    .ai-panel.open { display: flex; }
+    .ai-head {
+      padding: 14px 16px; background: var(--surface-2);
+      display: flex; justify-content: space-between; align-items: center; font-weight: 700;
+    }
+    .ai-msgs {
+      padding: 14px; height: 280px; overflow-y: auto; display: flex; flex-direction: column; gap: 10px;
+    }
+    .msg { padding: 10px 12px; border-radius: 12px; font-size: 0.88rem; max-width: 88%; }
+    .msg.bot { background: var(--surface-2); align-self: flex-start; }
+    .msg.user { background: var(--accent); color: #fff; align-self: flex-end; }
+    .ai-quick { display: flex; gap: 6px; flex-wrap: wrap; padding: 0 14px 10px; }
+    .ai-quick button { font-size: 0.76rem; padding: 5px 9px; }
+    .ai-foot { display: flex; gap: 8px; padding: 10px 14px 14px; border-top: 1px solid var(--border); }
+    .ai-foot input { flex: 1; }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="container nav">
+      <a href="#" class="brand" id="brandName">ScaleHive</a>
+      <nav class="nav-links">
+        <a href="#services">Services</a>
+        <a href="#pricing">Pricing</a>
+        <a href="#estimator">Estimator</a>
+        <a href="#contact">Contact</a>
+      </nav>
+      <select id="currencySelect" aria-label="Currency">
+        <option value="USD">USD ($)</option>
+        <option value="GBP">GBP (£)</option>
+        <option value="EUR">EUR (€)</option>
+        <option value="BDT">BDT (৳)</option>
+      </select>
+    </div>
+  </header>
+
+  <main>
+    <section class="hero" style="border-top:none;">
+      <div class="container">
+        <div class="badge" id="heroBadge">USA · UK · CANADA · EUROPE</div>
+        <h1 id="heroTitle">Turn your vision into measurable growth.</h1>
+        <p id="heroSub">Separate transparent pricing, smart scope estimation, and a 24/7 AI problem-solving assistant built by a Computer Engineer.</p>
+        <div class="cta-row">
+          <a href="#pricing" class="btn-primary" style="padding:11px 18px;border-radius:10px;font-weight:700;">View Pricing</a>
+          <a href="#estimator" style="padding:11px 18px;border-radius:10px;border:1px solid var(--border);background:var(--surface);">Estimate Project</a>
+        </div>
+      </div>
+    </section>
+
+    <section id="services">
+      <div class="container">
+        <h2>Services</h2>
+        <p class="sub">Filter by outcome to find what fits your goal.</p>
+        <div class="tabs" id="serviceTabs"></div>
+        <div class="grid" id="servicesGrid"></div>
+      </div>
+    </section>
+
+    <section id="pricing">
+      <div class="container">
+        <h2>Separate Service Pricing</h2>
+        <p class="sub">Pick any service below. Note: Ad spend (Meta/Google) is billed separately by the ad platform.</p>
+        <div class="tabs" id="pricingTabs"></div>
+        <div class="grid" id="pricingGrid"></div>
+      </div>
+    </section>
+
+    <section id="estimator">
+      <div class="container">
+        <h2>Interactive Scope & Budget Estimator</h2>
+        <p class="sub">Select services and timeline to get an instant estimate and pre-filled inquiry.</p>
+        <div class="estimator">
+          <div>
+            <div class="muted" style="margin-bottom:8px;">Select Services:</div>
+            <div class="checks" id="estimatorChecks"></div>
+          </div>
+          <div style="display:flex;gap:12px;flex-wrap:wrap;align-items:center;">
+            <label class="muted">Timeline:</label>
+            <select id="timelineSelect">
+              <option value="1">Standard (3–6 weeks)</option>
+              <option value="1.25">Rush / Priority (+25%)</option>
+            </select>
+          </div>
+          <div class="result-box">
+            <div>
+              <div class="muted">Estimated Range</div>
+              <div class="price" id="estimateOutput">$0 – $0</div>
+              <div class="muted" id="estimateSummary">Pick at least one service.</div>
+            </div>
+            <div style="display:flex;gap:10px;flex-wrap:wrap;">
+              <button type="button" id="applyEstimateBtn" class="btn-primary">Use in Contact Form</button>
+              <a id="whatsappEstimateBtn" target="_blank" style="padding:9px 14px;border-radius:10px;background:var(--ok);color:#04130d;font-weight:700;">WhatsApp Brief</a>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section id="contact">
+      <div class="container">
+        <h2>Start a Project</h2>
+        <p class="sub" id="contactMeta">Email: scalehive1@gmail.com · WhatsApp: +880 1624-596737</p>
+        <form id="contactForm">
+          <input type="text" id="clientName" placeholder="Your Name" required />
+          <input type="email" id="clientEmail" placeholder="Your Email" required />
+          <input type="text" id="selectedPlanInput" placeholder="Selected Plan / Estimate" />
+          <textarea id="clientNotes" rows="4" placeholder="Tell us about your goals or technical problem..."></textarea>
+          <button type="submit" class="btn-primary">Send Project Brief</button>
+          <div id="formStatus" class="muted"></div>
+        </form>
+      </div>
+    </section>
+  </main>
+
+  <footer>
+    <div class="container" id="footerText">© ScaleHive · USA · UK · Canada · Europe</div>
+  </footer>
+
+  <!-- AI Assistant -->
+  <button class="ai-fab" id="aiToggle">AI Assistant</button>
+  <div class="ai-panel" id="aiPanel">
+    <div class="ai-head">
+      <span>ScaleHive AI Agent</span>
+      <button type="button" id="aiClose" style="padding:4px 9px;">✕</button>
+    </div>
+    <div class="ai-msgs" id="aiMsgs"></div>
+    <div class="ai-quick">
+      <button type="button" data-q="pricing">See Pricing</button>
+      <button type="button" data-q="tech">Tech Help</button>
+      <button type="button" data-q="quote">Get Quote</button>
+    </div>
+    <form class="ai-foot" id="aiForm">
+      <input type="text" id="aiInput" placeholder="Ask about pricing or tech..." required />
+      <button type="submit" class="btn-primary">Send</button>
+    </form>
+  </div>
+
+  <script>
+    // =========================================================================
+    // CENTRALIZED CONFIG — EDIT PRICES, RATES, SERVICES, AND AI ANSWERS HERE
+    // =========================================================================
+    const SITE_CONFIG = {
+      brand: "ScaleHive",
+      email: "scalehive1@gmail.com",
+      whatsapp: "8801624596737",
+      whatsappDisplay: "+880 1624-596737",
+      defaultCurrency: "USD",
+      rates: {
+        USD: { symbol: "$", factor: 1 },
+        GBP: { symbol: "£", factor: 0.79 },
+        EUR: { symbol: "€", factor: 0.92 },
+        BDT: { symbol: "৳", factor: 120 }
+      },
+      services: [
+        { id: "social", name: "Social Media Promotion", group: "Retain", summary: "Platform growth, content calendars, reels strategy, and reporting." },
+        { id: "graphics", name: "Graphic Design", group: "Build", summary: "Logos, brand kits, social templates, banners, and ad creatives." },
+        { id: "website", name: "Website Creation", group: "Build", summary: "Fast responsive websites, landing pages, SEO basics, and forms." },
+        { id: "leads", name: "Lead Generation", group: "Acquire", summary: "Funnels, Meta/Google campaign setup, tracking, and qualification." },
+        { id: "growth", name: "Business Growth", group: "Acquire", summary: "Audits, CRO, offer positioning, and monthly growth roadmaps." }
+      ],
+      pricing: {
+        social: [
+          { tier: "Starter", min: 350, max: 650, unit: "/mo", items: ["2 platforms", "12 posts/mo", "Monthly summary"] },
+          { tier: "Growth", min: 650, max: 1600, unit: "/mo", items: ["3–4 platforms", "Custom graphics", "Engagement + report"] },
+          { tier: "Scale", min: 2000, max: 4000, unit: "/mo", items: ["Full calendar + reels", "Creative testing", "Priority support"] }
+        ],
+        graphics: [
+          { tier: "Starter", min: 300, max: 600, unit: " project", items: ["Logo or social kit", "2 revisions", "Source files"] },
+          { tier: "Growth", min: 800, max: 1800, unit: " project", items: ["Brand identity guide", "Ad creative pack", "Figma/vector assets"] },
+          { tier: "Scale", min: 600, max: 1200, unit: "/mo", items: ["Ongoing design queue", "Campaign banners", "Fast turnaround"] }
+        ],
+        website: [
+          { tier: "Landing Page", min: 500, max: 1000, unit: " one-time", items: ["High-converting layout", "Mobile-first", "Lead capture form"] },
+          { tier: "Business Site", min: 1200, max: 3000, unit: " one-time", items: ["5–7 pages", "Speed & SEO setup", "CMS/easy edits"] },
+          { tier: "Custom / E-com", min: 3500, max: 7000, unit: " one-time", items: ["Custom flows", "Integrations", "QA & launch support"] }
+        ],
+        leads: [
+          { tier: "Setup", min: 500, max: 900, unit: "/mo", items: ["Funnel & form setup", "Pixel/conversion tracking", "Audience research"] },
+          { tier: "Active", min: 1000, max: 2500, unit: "/mo", items: ["Campaign management", "A/B creative tests", "Lead sheet sync"] },
+          { tier: "Partner", min: 2500, max: 5000, unit: "/mo", items: ["Multi-channel funnels", "CRO experiments", "Weekly calls"] }
+        ],
+        growth: [
+          { tier: "Audit", min: 500, max: 1000, unit: " one-time", items: ["Full funnel audit", "Competitor teardown", "90-day roadmap"] },
+          { tier: "Advisory", min: 1500, max: 3500, unit: "/mo", items: ["Fractional growth lead", "Landing page CRO", "KPI reviews"] },
+          { tier: "Hourly", min: 60, max: 100, unit: "/hr", items: ["Architecture & growth Q&A", "Technical troubleshooting", "Action notes"] }
+        ]
+      }
+    };
+
+    // Optional: Plug in your own backend proxy for Gemini/OpenAI API here.
+    async function fetchExternalAI(prompt) {
+      return null; // Return string reply from your endpoint if configured.
+    }
+
+    let currency = SITE_CONFIG.defaultCurrency;
+    let activePricingService = SITE_CONFIG.services[0].id;
+    let activeServiceGroup = "All";
+
+    const fmt = (usd) => {
+      const r = SITE_CONFIG.rates[currency] || SITE_CONFIG.rates.USD;
+      const val = Math.round(usd * r.factor);
+      return `${r.symbol}${val.toLocaleString()}`;
+    };
+
+    function renderServices() {
+      const groups = ["All", "Build", "Acquire", "Retain"];
+      document.getElementById("serviceTabs").innerHTML = groups.map(g =>
+        `<button type="button" class="tab ${activeServiceGroup === g ? "active" : ""}" onclick="setGroup('${g}')">${g}</button>`
+      ).join("");
+      const list = SITE_CONFIG.services.filter(s => activeServiceGroup === "All" || s.group === activeServiceGroup);
+      document.getElementById("servicesGrid").innerHTML = list.map(s => `
+        <div class="card">
+          <div class="muted">${s.group}</div>
+          <h3>${s.name}</h3>
+          <p class="muted">${s.summary}</p>
+          <button type="button" onclick="openServicePricing('${s.id}')">See Pricing</button>
+        </div>
+      `).join("");
+    }
+
+    function renderPricing() {
+      document.getElementById("pricingTabs").innerHTML = SITE_CONFIG.services.map(s =>
+        `<button type="button" class="tab ${activePricingService === s.id ? "active" : ""}" onclick="setPricingService('${s.id}')">${s.name}</button>`
+      ).join("");
+      const tiers = SITE_CONFIG.pricing[activePricingService] || [];
+      document.getElementById("pricingGrid").innerHTML = tiers.map(t => `
+        <div class="card">
+          <h3>${t.tier}</h3>
+          <div class="price">${fmt(t.min)} – ${fmt(t.max)} <span class="muted" style="font-size:0.85rem;font-weight:400;">${t.unit}</span></div>
+          <ul>${t.items.map(i => `<li>${i}</li>`).join("")}</ul>
+          <button type="button" class="btn-primary" onclick="selectPlan('${activePricingService} - ${t.tier} (${fmt(t.min)}–${fmt(t.max)}${t.unit})')">Select Plan</button>
+        </div>
+      `).join("");
+    }
+
+    function renderEstimator() {
+      const wrap = document.getElementById("estimatorChecks");
+      if (!wrap.dataset.ready) {
+        wrap.innerHTML = SITE_CONFIG.services.map(s => `
+          <label class="check-pill">
+            <input type="checkbox" class="est-cb" value="${s.id}" ${s.id === "website" ? "checked" : ""} />
+            ${s.name}
+          </label>
+        `).join("");
+        wrap.dataset.ready = "1";
+        wrap.querySelectorAll(".est-cb").forEach(cb => cb.addEventListener("change", calcEstimate));
+        document.getElementById("timelineSelect").addEventListener("change", calcEstimate);
+      }
+      calcEstimate();
+    }
+
+    function calcEstimate() {
+      const selected = [...document.querySelectorAll(".est-cb:checked")].map(cb => cb.value);
+      const mult = parseFloat(document.getElementById("timelineSelect").value || "1");
+      let minSum = 0, maxSum = 0;
+      selected.forEach(id => {
+        const mid = (SITE_CONFIG.pricing[id] || [])[1] || (SITE_CONFIG.pricing[id] || [])[0];
+        if (mid) { minSum += mid.min; maxSum += mid.max; }
+      });
+      const minFinal = Math.round(minSum * mult);
+      const maxFinal = Math.round(maxSum * mult);
+      const text = selected.length ? `${fmt(minFinal)} – ${fmt(maxFinal)}` : `${fmt(0)} – ${fmt(0)}`;
+      document.getElementById("estimateOutput").textContent = text;
+      const names = selected.map(id => SITE_CONFIG.services.find(s => s.id === id)?.name).join(", ");
+      document.getElementById("estimateSummary").textContent = selected.length ? `Recommended mid-tier scope: ${names}` : "Pick at least one service.";
+      const waMsg = encodeURIComponent(`Hi ScaleHive, estimate: ${text} for ${names || "inquiry"}.`);
+      document.getElementById("whatsappEstimateBtn").href = `https://wa.me/${SITE_CONFIG.whatsapp}?text=${waMsg}`;
+      return { text, names };
+    }
+
+    window.setGroup = (g) => { activeServiceGroup = g; renderServices(); };
+    window.setPricingService = (id) => { activePricingService = id; renderPricing(); };
+    window.openServicePricing = (id) => { activePricingService = id; renderPricing(); location.hash = "#pricing"; };
+    window.selectPlan = (label) => {
+      document.getElementById("selectedPlanInput").value = label;
+      location.hash = "#contact";
+    };
+
+    document.getElementById("currencySelect").addEventListener("change", (e) => {
+      currency = e.target.value;
+      renderPricing();
+      renderEstimator();
+    });
+
+    document.getElementById("applyEstimateBtn").addEventListener("click", () => {
+      const { text, names } = calcEstimate();
+      document.getElementById("selectedPlanInput").value = `Estimator: ${text} (${names})`;
+      location.hash = "#contact";
+    });
+
+    document.getElementById("contactForm").addEventListener("submit", (e) => {
+      e.preventDefault();
+      document.getElementById("formStatus").textContent = `Brief ready! You can also message ${SITE_CONFIG.whatsappDisplay} on WhatsApp.`;
+    });
+
+    // AI Assistant logic
+    const aiPanel = document.getElementById("aiPanel");
+    const aiMsgs = document.getElementById("aiMsgs");
+    const pushMsg = (text, who) => {
+      const d = document.createElement("div");
+      d.className = `msg ${who}`;
+      d.textContent = text;
+      aiMsgs.appendChild(d);
+      aiMsgs.scrollTop = aiMsgs.scrollHeight;
+    };
+    pushMsg("Hi! I'm ScaleHive's AI assistant. Ask about separate service pricing, scope, or technical problems.", "bot");
+
+    document.getElementById("aiToggle").onclick = () => aiPanel.classList.toggle("open");
+    document.getElementById("aiClose").onclick = () => aiPanel.classList.remove("open");
+
+    async function replyAI(q) {
+      pushMsg(q, "user");
+      const ext = await fetchExternalAI(q);
+      if (ext) return pushMsg(ext, "bot");
+      const l = q.toLowerCase();
+      let ans = `I can help with Social Media, Graphic Design, Websites, Lead Gen, or Business Growth. For custom engineering help, leave your email in Contact or WhatsApp ${SITE_CONFIG.whatsappDisplay}.`;
+      if (l.includes("price") || l.includes("pricing") || l.includes("cost")) {
+        ans = `Starting ranges (${currency}): Social ${fmt(350)}/mo, Graphics ${fmt(300)}, Website ${fmt(500)}, Lead Gen ${fmt(500)}/mo, Growth ${fmt(60)}/hr. Ad spend is separate.`;
+      } else if (l.includes("tech") || l.includes("bug") || l.includes("engineer")) {
+        ans = `As a Computer Engineer, we handle tracking, landing page speed, API hooks, and funnel fixes. Share details in the Contact form.`;
+      } else if (l.includes("quote") || l.includes("estimate")) {
+        ans = `Use the Estimator section above for an instant range, then click "Use in Contact Form".`;
+      }
+      pushMsg(ans, "bot");
+    }
+
+    document.querySelectorAll(".ai-quick button").forEach(b => b.onclick = () => replyAI(b.dataset.q));
+    document.getElementById("aiForm").onsubmit = (e) => {
+      e.preventDefault();
+      const inp = document.getElementById("aiInput");
+      if (!inp.value.trim()) return;
+      replyAI(inp.value.trim());
+      inp.value = "";
+    };
+
+    renderServices();
+    renderPricing();
+    renderEstimator();
+  </script>
+</body>
+</html>
